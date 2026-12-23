@@ -12,12 +12,20 @@ document.addEventListener('DOMContentLoaded', () => {
     theme.setAttribute('aria-pressed', root.classList.contains('dark'));
   }
   syncTheme();
-  theme.onclick = () => {
+  function toggleTheme() {
     const dark = root.classList.toggle('dark');
     syncTheme();
     try {
       localStorage.setItem('theme', dark ? 'dark' : 'light');
     } catch {}
+  }
+
+  theme.onclick = () => {
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(toggleTheme);
+    } else {
+      toggleTheme();
+    }
   };
 
   function showMenu(open) {

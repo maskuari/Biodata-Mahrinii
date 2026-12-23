@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,600&display=swap');
 
 :root {
+  --ease-out:cubic-bezier(.22,1,.36,1);
   --ink:#39182a; --muted:#684052; --accent:#a51156;
   --glass:#ffffff73; --line:#ffffffdb; --solid:#fff7fb;
   --base:#fff5f9; --rose:#ffaed3; --pink:#ffd4db; --blush:#ffc8eb;
@@ -32,7 +33,7 @@ body::before {
   -webkit-backdrop-filter:blur(20px) saturate(125%);backdrop-filter:blur(20px) saturate(125%);
   border-radius:28px;
 }
-a,button {display:inline-flex;align-items:center;justify-content:center;gap:10px;color:inherit;text-decoration:none;font:inherit;font-weight:600;transition:transform .24s,background-color .24s,color .24s}
+a,button {display:inline-flex;align-items:center;justify-content:center;gap:10px;color:inherit;text-decoration:none;font:inherit;font-weight:600;transition:transform .38s var(--ease-out),background-color .25s,color .25s,box-shadow .3s}
 button {border:none;cursor:pointer;background:none;padding:0}
 a:hover,button:hover {color:var(--accent)}
 :focus-visible {outline:3px solid var(--accent);outline-offset:4px}
@@ -63,18 +64,41 @@ p {line-height:1.75;margin-top:12px}
 .hero p {max-width:490px;font-size:clamp(16px,1.3vw,18px)}
 .actions {flex-wrap:wrap;gap:14px;margin-top:30px}
 .actions>* {padding:15px 24px;border-radius:50px;font-size:15px}
-.primary:hover {color:white;transform:translateY(-3px);box-shadow:0 12px 28px #cd196440}
-.actions .glass:hover,.tile:hover,#theme:hover {background:var(--solid);transform:translateY(-4px)}
+.primary:hover {color:white}
+@media (hover:hover) and (pointer:fine) {
+  .primary:hover {transform:translateY(-2px);box-shadow:0 12px 28px #cd196440}
+  .actions .glass:hover,.tile:hover,#theme:hover {background:var(--solid);transform:translateY(-3px)}
+  .tile .arrow {transition:transform .4s var(--ease-out)}
+  .tile:hover .arrow {transform:translate(2px,-2px)}
+  .photo {transition:transform .7s var(--ease-out)}
+  .art:hover .photo {transform:rotate(3deg) scale(1.015)}
+}
+.actions>a:active,.tile:active,button:active {transform:scale(.98);transition-duration:.12s}
 .art {isolation:isolate;position:relative;display:grid;place-items:center;aspect-ratio:1.09}
 .photo {width:71%;padding:12px;transform:rotate(5deg);border-radius:13%;box-shadow:0 26px 54px #96204d30,inset 0 1px 3px #fff9}
 .photo img {width:100%;aspect-ratio:.94;object-fit:cover;display:block;border-radius:11%}
 .art>svg {position:absolute;overflow:visible;height:auto}
 .orbit {width:100%;z-index:-1;stroke:white;opacity:.76;stroke-width:1.6}
-.stars {width:17%;left:3%;top:2%;fill:var(--accent);stroke:none;animation:float 5s ease-in-out infinite}
+.stars {width:17%;left:3%;top:2%;fill:var(--accent);stroke:none;animation:float 7s ease-in-out infinite}
 .heart {width:17%;right:0;bottom:13%;stroke:white;stroke-width:6;filter:drop-shadow(0 4px 6px #bc206435);transform:rotate(13deg)}
 .location {position:absolute;bottom:7%;left:1%;padding:14px 20px;background:color-mix(in srgb,var(--solid) 78%,transparent);box-shadow:0 12px 32px #841d4626}
 .location svg,.about a,.profile a,.contact a {color:var(--accent)}
-@keyframes float {50% {transform:translateY(-8px) rotate(6deg)}}
+@keyframes float {
+  50% {transform:translateY(-5px) rotate(3deg)}
+}
+@keyframes enter {
+  from {opacity:0;translate:0 10px}
+  to {opacity:1;translate:0 0}
+}
+.hero>div,main>h1,.tiles,.timeline,.skills,.profile {
+  animation:enter .52s var(--ease-out) backwards;
+}
+.hero>.art,.timeline,.skills,.profile {animation-delay:.06s}
+.tiles {animation-delay:.12s}
+::view-transition-old(root),::view-transition-new(root) {
+  animation-duration:.32s;
+  animation-timing-function:ease-in-out;
+}
 .tiles,.skills {display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .tile {padding:28px 24px;gap:16px;justify-content:flex-start}
 .icon {width:54px;height:54px;justify-content:center;border-radius:18px;background:#ffd4e7;color:#b01359;flex:none}
@@ -122,8 +146,15 @@ footer svg {width:15px}
 @media (max-width:880px) {
   #menu {display:flex;order:2}
   .brand {margin-right:auto}
-  #nav {display:none;position:absolute;top:calc(100% + 10px);right:0;min-width:215px;padding:12px;border-radius:24px;background:var(--solid);box-shadow:0 12px 40px #480e2933}
-  #nav.open {display:grid}
+  #nav {
+    display:grid;visibility:hidden;opacity:0;pointer-events:none;
+    transform:translateY(-6px);
+    transition:opacity .18s,transform .22s var(--ease-out),visibility 0s .22s;
+    position:absolute;top:calc(100% + 10px);right:0;min-width:215px;padding:12px;border-radius:24px;background:var(--solid);box-shadow:0 12px 40px #480e2933}
+  #nav.open {
+    visibility:visible;opacity:1;pointer-events:auto;transform:none;
+    transition-delay:0s;
+  }
   #nav a {justify-content:flex-start}
   header.glass {padding:8px 12px 8px 16px}
   .tiles {grid-template-columns:1fr}
@@ -170,5 +201,8 @@ footer svg {width:15px}
 }
 @media (prefers-reduced-motion:reduce) {
   html {scroll-behavior:auto}
+  .art:hover .photo {transform:rotate(5deg)}
+  .actions .glass:hover,.primary:hover,.tile:hover,.tile:hover .arrow,#theme:hover,
+  .actions>a:active,.tile:active,button:active {transform:none}
   *,*::before,*::after {animation:none!important;transition:none!important}
 }
